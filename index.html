@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4ebd0">
+  <title>Memory Jar — a home for your thoughts</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8efd8;
+      --card: #fff8e7;
+      --ink: #403c38;
+      --muted: #807466;
+      --line: #b8ab96;
+      --green: #899779;
+      --green-dark: #59634c;
+      --green-soft: #edf0e3;
+      --peach: #edc0bd;
+      --blue: #9fc2da;
+      --butter: #fff2b0;
+      --taupe: #c2b195;
+      --shadow: 0 18px 55px rgb(73 61 47 / 10%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: linear-gradient(126deg, #f8faf9 0%, #fffdf6 44%, #fff8f6 100%);
+      color: var(--ink);
+      font-family: "Times New Roman MT Condensed", "Times New Roman", serif;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgb(82 107 85 / 30%);
+      outline-offset: 2px;
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      display: flex;
+      flex: 0 0 258px;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 27px 18px 20px;
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, #eef4f6, #fff9e8 68%, #fff2ef);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 10px;
+      margin-bottom: 48px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #fffefa;
+    }
+
+    .brand-mark svg { width: 19px; height: 19px; }
+    .brand-name { font-family: "Pony Club", "Apple Chancery", "Snell Roundhand", cursive; font-size: 22px; letter-spacing: -.5px; }
+    .section-label {
+      padding: 0 11px;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .notebook-list { display: grid; gap: 5px; }
+    .notebook-row { display: flex; align-items: center; gap: 5px; padding-right: 7px; border-radius: 9px; }
+    .notebook-row:hover { background: rgb(255 255 255 / 55%); }
+    .notebook-item {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      min-height: 42px;
+      gap: 11px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #555850;
+      text-align: left;
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease;
+    }
+
+    .notebook-item:hover { background: transparent; }
+    .notebook-item.active { background: color-mix(in srgb, var(--notebook-color) 16%, white); color: var(--ink); font-weight: 600; }
+    .notebook-icon { display: grid; width: 20px; place-items: center; font-size: 16px; }
+    .notebook-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .notebook-count { color: #9a9b94; font-size: 11px; font-weight: 500; }
+    .notebook-item.active .notebook-count { color: var(--notebook-color); }
+    .notebook-color-input { flex: 0 0 20px; width: 20px; height: 20px; padding: 0; overflow: hidden; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+    .notebook-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+    .notebook-color-input::-webkit-color-swatch { border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%); }
+    .notebook-color-input::-moz-color-swatch { border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%); }
+
+    .add-notebook {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px;
+      margin-top: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .add-notebook:hover { color: var(--green-dark); }
+    .plus-small { font-size: 19px; font-weight: 300; line-height: 16px; }
+
+    .sidebar-note {
+      padding: 16px 15px;
+      margin-top: auto;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #faf8f3;
+    }
+
+    .sidebar-note .quote-mark { color: #9ca68f; font-family: Georgia, serif; font-size: 23px; line-height: 1; }
+    .sidebar-note p { margin: 6px 0 0; color: #77796f; font-family: Georgia, serif; font-size: 13px; font-style: italic; line-height: 1.6; }
+    .local-note { padding: 15px 10px 0; color: #999a93; font-size: 10px; text-align: center; }
+
+    .main { flex: 1; min-width: 0; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      padding: 0 clamp(24px, 5vw, 72px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .date-label { color: var(--muted); font-size: 15px; letter-spacing: .2px; }
+    .topbar-right { display: flex; align-items: center; gap: 13px; }
+    .search-wrap { position: relative; }
+    .search-icon { position: absolute; top: 50%; left: 12px; width: 15px; height: 15px; color: #999b93; transform: translateY(-50%); pointer-events: none; }
+    .search-input {
+      width: 210px;
+      height: 37px;
+      padding: 0 12px 0 36px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfaf6;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .search-input::placeholder { color: #a0a198; }
+    .new-entry-button, .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 39px;
+      padding: 0 15px;
+      border: 1px solid rgb(52 75 88 / 42%);
+      border-radius: 9px;
+      background: #8eb6d1;
+      color: #344b58;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .16s ease, transform .16s ease;
+    }
+
+    .new-entry-button:hover, .primary-button:hover { background: #729fbc; color: #263d49; transform: translateY(-1px); }
+    .button-plus { font-size: 17px; font-weight: 300; line-height: 12px; }
+    .content { width: min(940px, 100%); padding: 57px clamp(24px, 7vw, 100px) 70px; margin: 0 auto; }
+    .eyebrow { margin-bottom: 10px; color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: 1.7px; text-transform: uppercase; }
+    h1 { margin: 0; font-family: "Pony Club", "Apple Chancery", "Snell Roundhand", cursive; font-size: clamp(38px, 4.5vw, 54px); font-weight: 400; letter-spacing: -.8px; line-height: 1.15; }
+    h2, .entry-title, .calendar-month { font-family: "Arsenica Antiqua", "Times New Roman", Georgia, serif; }
+    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+
+    .entries-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 42px 0 15px;
+      color: #77796f;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.25px;
+      text-transform: uppercase;
+    }
+
+    .heading-actions { display: flex; align-items: center; gap: 12px; }
+    .view-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #f1f0eb; }
+    .view-button { min-height: 27px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: #77796f; font-size: 10px; cursor: pointer; }
+    .view-button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(38 42 35 / 10%); }
+    .calendar-panel { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .calendar-panel[hidden] { display: none; }
+    .calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .calendar-month { margin: 0; font-size: 21px; font-weight: 400; }
+    .calendar-controls { display: flex; align-items: center; gap: 6px; }
+    .calendar-control { display: grid; min-width: 31px; height: 31px; place-items: center; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: #686a62; font-size: 11px; cursor: pointer; }
+    .calendar-control:hover { background: #f4f3ee; }
+    .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .calendar-weekday { padding: 0 0 9px; color: #9a9b94; font-size: 9px; font-weight: 700; text-align: center; text-transform: uppercase; }
+    .calendar-day {
+      display: flex;
+      min-height: 66px;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 2px 6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #555850;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .calendar-day:hover { background: #f5f4ef; }
+    .calendar-day.selected { border-color: var(--blue); background: #eef6fa; color: #455763; font-weight: 700; }
+    .calendar-day.today .calendar-day-number { display: grid; width: 23px; height: 23px; place-items: center; margin: -4px 0 -4px; border-radius: 50%; background: #eeece4; }
+    .calendar-day.selected .calendar-day-number { background: var(--blue); color: #334853; }
+    .calendar-day.different-month { color: #c1c2bb; }
+    .calendar-day-dots { display: flex; min-height: 5px; align-items: center; justify-content: center; gap: 3px; }
+    .calendar-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .calendar-day-count { color: #85877f; font-size: 8px; line-height: 1; }
+    .calendar-legend { display: flex; flex-wrap: wrap; gap: 9px 14px; padding-top: 15px; margin-top: 14px; border-top: 1px solid var(--line); }
+    .calendar-legend-item { display: inline-flex; align-items: center; gap: 6px; color: #77796f; font-size: 10px; }
+    .entry-footer-left { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .entry-notebook { display: inline-flex; align-items: center; gap: 4px; color: #77796f; }
+    .calendar-legend .calendar-dot { width: 7px; height: 7px; }
+    .sort-label { color: #a0a198; font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .entries-list { display: grid; gap: 12px; }
+    .entry-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 21px 23px 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgb(38 42 35 / 2%);
+      transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+    }
+
+    .entry-card:hover { border-color: #d7ddd2; box-shadow: 0 8px 22px rgb(38 42 35 / 6%); transform: translateY(-2px); }
+    .entry-date { color: #92948c; font-size: 10px; letter-spacing: .5px; text-transform: uppercase; }
+    .entry-title { margin: 9px 0 7px; font-size: 21px; font-weight: 400; letter-spacing: -.35px; }
+    .entry-preview { display: -webkit-box; overflow: hidden; margin: 0; color: #77796f; font-size: 15px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .entry-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; color: #a0a198; font-size: 10px; }
+    .entry-tag { padding: 4px 8px; border-radius: 20px; background: #f2f1eb; color: #7d8075; }
+
+    .empty-state {
+      padding: 46px 24px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty-icon { display: grid; width: 46px; height: 46px; place-items: center; margin: 0 auto 15px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 20px; }
+    .empty-state h2 { margin: 0; color: var(--ink); font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
+    .empty-state p { margin: 8px 0 18px; font-size: 12px; }
+
+    dialog {
+      width: min(560px, calc(100% - 32px));
+      max-height: min(90vh, 760px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    dialog::backdrop { background: rgb(38 40 36 / 35%); backdrop-filter: blur(2px); }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 22px 25px 17px; border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { margin: 0; font-size: 25px; font-weight: 400; }
+    .close-button { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #85877f; font-size: 20px; cursor: pointer; }
+    .close-button:hover { background: #f1f0eb; }
+    .entry-form, .notebook-form { padding: 22px 25px 25px; }
+    .form-field { display: grid; gap: 8px; margin-bottom: 18px; }
+    .form-field label { color: #77796f; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .form-field input, .form-field textarea, .form-field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffefa;
+      color: var(--ink);
+    }
+
+    .form-field input::placeholder, .form-field textarea::placeholder { color: #b0b1aa; }
+    .form-field textarea { min-height: 220px; resize: vertical; line-height: 1.7; font-size: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; }
+    .form-actions-right { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+    .secondary-button, .delete-button {
+      min-height: 37px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: #686a62;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .secondary-button:hover { background: #f4f3ee; }
+    .delete-button { border-color: transparent; color: #a0574b; }
+    .delete-button:hover { background: #f8ece8; }
+    .notebook-form .form-field { margin-bottom: 21px; }
+    .notebook-form .color-field[hidden] { display: none; }
+    .notebook-form .form-field input { height: 42px; }
+    .notebook-form .color-field input[type="color"] { width: 54px; padding: 4px; cursor: pointer; }
+    .notebook-form .form-actions { justify-content: flex-end; }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 3;
+      padding: 11px 15px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fffefa;
+      color: var(--green-dark);
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .mobile-brand { display: none; }
+    .svg-filter-defs { position: absolute; top: -1px; left: -1px; overflow: hidden; }
+
+    .notebook-all { margin-bottom: 5px; color: #6a7375; }
+    .notebook-all.active { background: #eaf2f5; color: #435761; }
+    .collection-grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 18px; }
+    .jar-card {
+      display: flex;
+      min-height: 270px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 14px 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--jar-color) 24%, #fff8e7), color-mix(in srgb, var(--jar-color) 36%, #fff8e7));
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 7px 22px rgb(73 61 47 / 5%);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .jar-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgb(73 61 47 / 11%); }
+    .jar-art { position: relative; width: 166px; height: 165px; flex: 0 0 165px; margin: 0 auto 7px; }
+    .jar-lid {
+      position: absolute;
+      z-index: 4;
+      top: 8px;
+      left: 50%;
+      width: 110px;
+      height: 20px;
+      border: 2px solid rgb(117 115 106 / 50%);
+      border-radius: 8px 8px 6px 6px;
+      background: linear-gradient(180deg, #fefdf8, #d8d6cf);
+      box-shadow: 0 3px 4px rgb(73 61 47 / 14%), inset 0 3px 3px rgb(255 255 255 / 90%);
+      transform: translateX(-50%);
+      transition: transform .35s ease;
+    }
+
+    .jar-neck {
+      position: absolute;
+      z-index: 2;
+      top: 25px;
+      left: 50%;
+      width: 98px;
+      height: 28px;
+      border: 2px solid rgb(143 142 132 / 42%);
+      border-bottom: 0;
+      border-radius: 11px 11px 0 0;
+      background: linear-gradient(90deg, rgb(255 255 255 / 65%), rgb(255 255 255 / 12%) 40%, rgb(255 255 255 / 70%));
+      transform: translateX(-50%);
+    }
+
+    .jar-glass {
+      position: absolute;
+      top: 43px;
+      left: 50%;
+      width: 146px;
+      height: 113px;
+      overflow: hidden;
+      border: 2px solid rgb(130 133 127 / 47%);
+      border-radius: 23px 23px 28px 28px;
+      background: linear-gradient(100deg, rgb(255 255 255 / 78%), rgb(255 255 255 / 32%) 30%, rgb(255 255 255 / 63%) 74%, rgb(255 255 255 / 83%));
+      box-shadow: inset 6px 0 9px rgb(255 255 255 / 75%), inset -5px 0 9px rgb(136 133 123 / 9%), inset 0 -7px 6px rgb(136 133 123 / 9%);
+      transform: translateX(-50%);
+    }
+
+    .jar-glass::before, .jar-glass::after { position: absolute; z-index: 2; content: ""; pointer-events: none; }
+    .jar-glass::before { top: 13px; bottom: 12px; left: 10px; width: 7px; border-radius: 50%; background: rgb(255 255 255 / 76%); filter: blur(1px); }
+    .jar-glass::after { right: 9px; bottom: 8px; left: 9px; height: 5px; border-radius: 50%; background: rgb(156 151 139 / 13%); }
+    .jar-star-pile { position: absolute; right: 8px; bottom: 8px; left: 8px; height: 93px; }
+    .jar-star-mini { position: absolute; width: 29px; height: 29px; filter: drop-shadow(0 2px 2px rgb(70 62 47 / 17%)); }
+    .jar-star-entering { animation: jar-star-drop .82s cubic-bezier(.22,.72,.28,1) both; }
+    .jar-opened .jar-lid { transform: translate(-75px, -20px) rotate(-17deg); }
+    .jar-opened .jar-glass { box-shadow: inset 6px 0 9px rgb(255 255 255 / 75%), inset -5px 0 9px rgb(136 133 123 / 9%), inset 0 -7px 6px rgb(136 133 123 / 9%), 0 0 0 5px color-mix(in srgb, var(--jar-color) 18%, transparent); }
+    .jar-card-name { margin: 3px 0 4px; font-size: 21px; font-weight: 400; }
+    .jar-card-count { color: var(--muted); font-size: 12px; }
+    .open-jar-layout { display: grid; grid-template-columns: minmax(170px, 215px) 1fr; align-items: center; gap: 27px; padding: 18px 0 25px; }
+    .open-jar-layout .jar-art { transform: scale(1.13); }
+    .jar-open-copy { text-align: left; }
+    .back-to-jars { padding: 6px 0; margin-bottom: 9px; border: 0; background: transparent; color: #667984; font-size: 12px; cursor: pointer; }
+    .back-to-jars:hover { color: #354c58; }
+    .jar-management-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .rename-jar-button, .delete-jar-button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fffefa; color: var(--ink); font-size: 12px; cursor: pointer; }
+    .delete-jar-button { border-color: #c8a9a0; background: #fff8f6; color: #a0574b; }
+    .rename-jar-button:hover { background: #f4f3ee; }
+    .delete-jar-button:hover { border-color: #a0574b; background: #f8ece8; }
+    .jar-open-copy h2 { margin: 0; font-size: 28px; font-weight: 400; }
+    .jar-open-copy p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+    .star-section-label { padding: 15px 0 10px; color: var(--muted); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    .star-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; }
+    .star-entry-card {
+      display: flex;
+      min-height: 145px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 9px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--star-color) 17%, #fff8e7);
+      text-align: center;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .star-entry-card:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 9px 18px rgb(73 61 47 / 9%); }
+    .paper-star { width: 68px; height: 68px; overflow: visible; filter: drop-shadow(0 4px 4px rgb(72 62 49 / 14%)); }
+    .star-entry-card .paper-star { width: 62px; height: 62px; }
+    .star-entry-card.just-folded .paper-star { animation: star-fold .72s cubic-bezier(.2,.8,.25,1) both; }
+    .star-entry-title { display: -webkit-box; max-width: 100%; overflow: hidden; font-family: "Arsenica Antiqua", "Times New Roman", Georgia, serif; font-size: 14px; line-height: 1.2; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .star-entry-date { color: var(--muted); font-size: 10px; }
+    .paper-star-color { color: #81796b; font-size: 9px; }
+    .star-color-options { display: flex; flex-wrap: wrap; gap: 9px; }
+    .star-color-option { display: flex; width: 70px; min-height: 64px; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #777166; font-size: 10px; cursor: pointer; }
+    .star-color-option .paper-star { width: 38px; height: 38px; }
+    .star-color-option.selected { border-color: #b5c3c4; background: #f1f7f8; color: #46595f; }
+    .paper-dialog { width: min(940px, calc(100% - 48px)); max-height: calc(100vh - 40px); overflow-x: visible; overflow-y: auto; border: 0; background: transparent; box-shadow: none; }
+    .paper-dialog::backdrop { background: rgb(51 50 46 / 42%); backdrop-filter: blur(3px); }
+    .paper-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 10px; }
+    .paper-dialog-actions button { min-height: 34px; padding: 0 12px; border: 1px solid rgb(88 75 58 / 36%); border-radius: 8px; background: rgb(255 255 255 / 87%); color: #514d46; font-size: 12px; cursor: pointer; }
+    .unfolded-paper {
+      position: relative;
+      min-height: min(68vh, 620px);
+      padding: 34px clamp(22px, 6vw, 56px) 46px;
+      overflow: hidden;
+      border: 1px solid rgb(131 115 90 / 18%);
+      background-color: color-mix(in srgb, var(--star-color) 72%, #fff8e7);
+      background-image:
+        radial-gradient(ellipse at 10% 12%, rgb(255 255 255 / 65%), transparent 35%),
+        radial-gradient(ellipse at 88% 82%, rgb(113 94 68 / 8%), transparent 44%);
+      box-shadow: 0 25px 65px rgb(35 31 27 / 22%), inset 0 0 40px rgb(255 255 255 / 25%);
+      transform-origin: center top;
+      animation: paper-unfold .55s cubic-bezier(.16,.76,.25,1) both;
+    }
+
+    .unfolded-paper::before, .unfolded-paper::after { position: absolute; content: ""; pointer-events: none; }
+    .unfolded-paper::before {
+      z-index: 0;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse at 12% 18%, rgb(255 255 255 / 25%), transparent 30%),
+        radial-gradient(ellipse at 88% 73%, rgb(113 94 68 / 7%), transparent 38%);
+      opacity: .55;
+    }
+    .unfolded-paper::after { z-index: 3; top: 0; right: 0; width: 38px; height: 38px; border-left: 1px solid rgb(135 116 88 / 22%); border-bottom: 1px solid rgb(135 116 88 / 22%); background: linear-gradient(225deg, color-mix(in srgb, var(--star-color) 50%, #fff8e7) 49%, rgb(133 111 80 / 24%) 50%, transparent 53%); }
+    .paper-content { position: relative; z-index: 2; }
+    .paper-wrinkle-overlay { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: .48; mix-blend-mode: soft-light; pointer-events: none; }
+    .paper-star-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+    .paper-star-heading .paper-star { width: 41px; height: 41px; }
+    .paper-meta { color: #766f62; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; }
+    .paper-title { margin: 0 0 22px; font-size: clamp(27px, 5vw, 38px); font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
+    .paper-body { margin: 0; color: #45413b; font-size: 19px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .paper-mood { margin-top: 24px; color: #766f62; font-size: 12px; font-style: italic; }
+    @keyframes star-fold {
+      0% { opacity: 0; filter: blur(2px) drop-shadow(0 4px 4px rgb(72 62 49 / 14%)); transform: translateY(-12px) rotate(-8deg) scale(.55); }
+      68% { opacity: 1; transform: translateY(2px) rotate(3deg) scale(1.08); }
+      100% { opacity: 1; filter: drop-shadow(0 4px 4px rgb(72 62 49 / 14%)); transform: translateY(0) rotate(0) scale(1); }
+    }
+    @keyframes jar-star-drop {
+      0% { opacity: 0; transform: translateY(-34px) rotate(-12deg) scale(.72); }
+      62% { opacity: 1; transform: translateY(3px) rotate(4deg) scale(1.08); }
+      82% { transform: translateY(-2px) rotate(-2deg) scale(.97); }
+      100% { opacity: 1; transform: translateY(0) rotate(var(--star-rotation)) scale(1); }
+    }
+    #entry-dialog { background: #f8efd8; }
+    #entry-dialog .dialog-header { background: #f1e4c5; }
+    #entry-dialog .form-field textarea {
+      border-color: var(--line);
+      background-color: #fffdf7;
+      background-image: repeating-linear-gradient(to bottom, transparent 0 30px, rgb(157 144 121 / 14%) 31px, transparent 32px);
+      line-height: 32px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @keyframes paper-unfold { from { opacity: 0; filter: blur(3px); transform: perspective(800px) rotateX(-62deg) scale(.5); } to { opacity: 1; filter: blur(0); transform: perspective(800px) rotateX(0) scale(1); } }
+    .entry-card { border: 1px solid var(--line); background-color: #fffdf5; }
+    .entry-tag { background: color-mix(in srgb, var(--peach) 52%, white); }
+    .empty-icon { background: #eef6fa; color: #657f91; }
+    .empty-state h2 { font-size: 23px; }
+    .empty-state p { font-size: 14px; }
+
+    @media (max-width: 760px) {
+      .app-shell { display: block; }
+      .sidebar { min-height: auto; padding: 14px 16px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { margin: 0 0 15px; }
+      .section-label, .sidebar-note, .local-note { display: none; }
+      .notebook-list { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 3px; }
+      .notebook-row { flex: 0 0 auto; gap: 0; padding: 0 5px 0 0; background: rgb(255 255 255 / 55%); }
+      .notebook-item { flex: 0 0 auto; width: auto; min-height: 35px; padding: 0 10px; gap: 7px; background: rgb(255 255 255 / 55%); font-size: 11px; }
+      .notebook-icon { font-size: 13px; }
+      .notebook-count { display: none; }
+      .notebook-color-input { width: 18px; height: 18px; flex-basis: 18px; margin-right: 6px; }
+      .add-notebook { flex: 0 0 auto; width: auto; min-height: 35px; padding: 0 10px; margin: 0; font-size: 11px; }
+      .topbar { min-height: 65px; padding: 0 18px; }
+      .date-label { font-size: 12px; }
+      .topbar-right { gap: 8px; }
+      .search-input { width: min(34vw, 165px); height: 35px; }
+      .new-entry-button { min-height: 35px; padding: 0 10px; font-size: 11px; }
+      .content { padding: 39px 19px 50px; }
+      .entries-heading { margin-top: 34px; }
+      .entry-card { padding: 18px; }
+      .calendar-panel { padding: 13px 10px; }
+      .calendar-day { min-height: 56px; gap: 5px; padding-top: 6px; }
+      .calendar-month { font-size: 18px; }
+      .calendar-header { margin-bottom: 15px; }
+      .heading-actions { gap: 7px; }
+      .sort-label { font-size: 10px; }
+      .open-jar-layout { grid-template-columns: 1fr; gap: 2px; justify-items: center; text-align: center; }
+      .jar-open-copy { text-align: center; }
+      .jar-open-copy h2 { font-size: 25px; }
+      .open-jar-layout .jar-art { margin-bottom: 0; transform: scale(1.02); }
+      .star-grid { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); }
+      .paper-dialog { width: calc(100% - 24px); max-height: calc(100vh - 24px); }
+      .unfolded-paper { min-height: min(62vh, 560px); padding: 28px clamp(20px, 6vw, 36px) 36px; }
+      .jar-management-actions { justify-content: center; }
+    }
+
+    @media (max-width: 440px) {
+      .topbar { align-items: flex-start; flex-direction: column; justify-content: center; gap: 9px; padding: 12px 18px; }
+      .topbar-right { width: 100%; }
+      .search-wrap { flex: 1; }
+      .search-input { width: 100%; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .entry-form, .notebook-form { padding: 18px; }
+      .dialog-header { padding: 18px; }
+      .form-actions { align-items: flex-start; }
+      .entries-heading { align-items: flex-start; flex-direction: column; }
+      .heading-actions { width: 100%; justify-content: space-between; }
+      .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .jar-card { min-height: 225px; padding: 12px 8px; }
+      .jar-art { transform: scale(.85); transform-origin: center bottom; margin-bottom: -9px; }
+      .jar-card-name { font-size: 17px; }
+      .star-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .star-entry-card { min-height: 123px; }
+      .paper-dialog-actions { margin-right: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Jars and notebooks">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3.5h8v3h1.4v2l1.1 1.5v8.4a1.7 1.7 0 0 1-1.7 1.7H7.2a1.7 1.7 0 0 1-1.7-1.7V10l1.1-1.5v-2H8z"/>
+            <path d="M6.7 9.5h10.6"/>
+            <path d="m12 10.8 1 2.1 2.3.2-1.7 1.5.5 2.2-2.1-1.2-2.1 1.2.5-2.2-1.7-1.5 2.3-.2z" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <span class="brand-name">Memory Jar</span>
+      </div>
+      <p class="section-label">Your jars</p>
+      <nav class="notebook-list" id="notebook-list" aria-label="Your notebook jars"></nav>
+      <button class="add-notebook" id="add-notebook" type="button"><span class="plus-small" aria-hidden="true">+</span> New jar</button>
+      <div class="sidebar-note">
+        <div class="quote-mark" aria-hidden="true">“</div>
+        <p>Fill your paper with the breathings of your heart.</p>
+      </div>
+      <div class="local-note">Your journal is saved privately on this device.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="date-label" id="today-label"></div>
+        <div class="topbar-right">
+          <label class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+            <input class="search-input" id="search-input" type="search" placeholder="Search entries..." aria-label="Search entries">
+          </label>
+          <button class="new-entry-button" id="new-entry" type="button"><span class="button-plus" aria-hidden="true">+</span> New entry</button>
+        </div>
+      </header>
+      <section class="content" aria-live="polite">
+        <div class="eyebrow" id="notebook-eyebrow">A place to begin</div>
+        <h1 id="page-title">A sky full of little moments</h1>
+        <p class="subtitle" id="page-subtitle">Open a jar to see the paper stars tucked inside.</p>
+        <div class="entries-heading">
+        <span id="entries-heading-label">Your jars</span>
+          <div class="heading-actions">
+            <div class="view-switch" role="group" aria-label="Journal view">
+            <button class="view-button active" id="list-view-button" type="button" aria-pressed="true">Jars</button>
+              <button class="view-button" id="calendar-view-button" type="button" aria-pressed="false">Calendar</button>
+            </div>
+            <span class="sort-label" id="entry-count"></span>
+          </div>
+        </div>
+        <section class="calendar-panel" id="calendar-panel" aria-label="Entry calendar" hidden></section>
+        <div class="entries-list" id="entries-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="entry-dialog" aria-labelledby="entry-dialog-title">
+    <div class="dialog-header">
+      <h2 id="entry-dialog-title">A new page</h2>
+      <button class="close-button" type="button" data-close="entry-dialog" aria-label="Close">×</button>
+    </div>
+    <form class="entry-form" id="entry-form">
+      <input id="entry-id" type="hidden">
+      <div class="form-field">
+        <label for="entry-title">Title</label>
+        <input id="entry-title" name="title" maxlength="100" placeholder="Give this moment a name..." required>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="entry-date">Date</label>
+          <input id="entry-date" name="date" type="date" required>
+        </div>
+        <div class="form-field">
+          <label for="entry-notebook">Notebook jar</label>
+          <select id="entry-notebook" name="notebook" required></select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="entry-body">Your entry</label>
+        <textarea id="entry-body" name="body" placeholder="Start wherever you are..." required></textarea>
+      </div>
+      <div class="form-field">
+        <label for="entry-mood">Mood <span style="font-weight:400;letter-spacing:0;text-transform:none">(optional)</span></label>
+        <input id="entry-mood" name="mood" maxlength="30" placeholder="e.g. grateful, curious, at peace">
+      </div>
+      <div class="form-field">
+        <label id="star-color-label">Fold this page into a star</label>
+        <div class="star-color-options" id="star-color-options" role="group" aria-labelledby="star-color-label"></div>
+        <input id="entry-star-color" name="starColor" type="hidden" value="pink">
+      </div>
+      <div class="form-actions">
+        <button class="delete-button" id="delete-entry" type="button" hidden>Delete entry</button>
+        <div class="form-actions-right">
+          <button class="secondary-button" type="button" data-close="entry-dialog">Cancel</button>
+          <button class="primary-button" id="save-entry" type="submit">Fold into jar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="paper-dialog" class="paper-dialog" aria-labelledby="paper-dialog-title">
+    <div class="paper-dialog-actions">
+      <button id="edit-reading-entry" type="button">Edit page</button>
+      <button type="button" data-close="paper-dialog">Close</button>
+    </div>
+    <article class="unfolded-paper" id="unfolded-paper">
+      <svg class="paper-wrinkle-overlay" viewBox="0 0 640 400" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="100%" height="100%" fill="white" filter="url(#paper-grain)" opacity=".34"></rect>
+        <rect width="100%" height="100%" fill="white" filter="url(#paper-crumple)" opacity=".45"></rect>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-12 48 55 74 84 105 151 92 180 119 235 127 264 166 327 151 371 183 427 174 469 214 528 207 652 252" stroke="rgb(83 66 45 / 22%)" stroke-width="7"></path>
+          <path d="M-12 45 55 71 84 102 151 89 180 116 235 124 264 163 327 148 371 180 427 171 469 211 528 204 652 249" stroke="rgb(255 255 255 / 68%)" stroke-width="2.4"></path>
+          <path d="M179 -14 214 24 202 60 235 93 222 130 270 165 256 207 299 238 281 281 324 311 301 360 332 414" stroke="rgb(88 69 47 / 21%)" stroke-width="6"></path>
+          <path d="M176 -14 211 24 199 60 232 93 219 130 267 165 253 207 296 238 278 281 321 311 298 360 329 414" stroke="rgb(255 255 255 / 64%)" stroke-width="2"></path>
+          <path d="M652 12 584 43 563 80 518 95 494 131 448 144 430 184 392 202 369 244 332 260 306 293 257 301 235 340 186 347 153 402" stroke="rgb(91 71 49 / 20%)" stroke-width="6"></path>
+          <path d="M652 9 584 40 563 77 518 92 494 128 448 141 430 181 392 199 369 241 332 257 306 290 257 298 235 337 186 344 153 399" stroke="rgb(255 255 255 / 62%)" stroke-width="2"></path>
+          <path d="M-15 283 44 267 87 286 126 270 163 290 205 273 241 295" stroke="rgb(91 71 49 / 18%)" stroke-width="5"></path>
+          <path d="M-15 280 44 264 87 283 126 267 163 287 205 270 241 292" stroke="rgb(255 255 255 / 58%)" stroke-width="2"></path>
+          <path d="M490 -8 463 33 478 65 438 99 447 129" stroke="rgb(91 71 49 / 17%)" stroke-width="5"></path>
+          <path d="M487 -8 460 33 475 65 435 99 444 129" stroke="rgb(255 255 255 / 58%)" stroke-width="2"></path>
+        </g>
+        <g stroke="none">
+          <path d="M0 48 151 92 84 105Z" fill="white" opacity=".14"></path>
+          <path d="M427 174 469 214 528 207 494 131Z" fill="#725c43" opacity=".045"></path>
+          <path d="M256 207 299 238 281 281 235 260Z" fill="white" opacity=".12"></path>
+          <path d="M87 286 163 290 126 330Z" fill="#725c43" opacity=".04"></path>
+        </g>
+      </svg>
+      <div class="paper-content">
+        <div class="paper-star-heading">
+          <span id="reading-star"></span>
+          <div>
+            <div class="paper-meta" id="reading-meta"></div>
+            <div class="paper-meta" id="reading-notebook"></div>
+          </div>
+        </div>
+        <h2 class="paper-title" id="paper-dialog-title"></h2>
+        <p class="paper-body" id="reading-body"></p>
+        <div class="paper-mood" id="reading-mood"></div>
+      </div>
+    </article>
+  </dialog>
+
+  <dialog id="notebook-dialog" aria-labelledby="notebook-dialog-title">
+    <div class="dialog-header">
+      <h2 id="notebook-dialog-title">Create a new jar</h2>
+      <button class="close-button" type="button" data-close="notebook-dialog" aria-label="Close">×</button>
+    </div>
+    <form class="notebook-form" id="notebook-form">
+      <div class="form-field">
+        <label for="notebook-name">Notebook name</label>
+        <input id="notebook-name" name="name" maxlength="40" placeholder="A name for this chapter..." required>
+      </div>
+      <div class="form-field color-field">
+        <label for="notebook-color">Notebook color</label>
+        <input id="notebook-color" name="color" type="color" value="#78927a">
+      </div>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" data-close="notebook-dialog">Cancel</button>
+        <button class="primary-button" type="submit">Create jar</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <svg class="svg-filter-defs" width="1" height="1" aria-hidden="true" focusable="false">
+    <filter id="paper-grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".018 .03" numOctaves="4" seed="17" result="grain"></feTurbulence>
+      <feColorMatrix in="grain" type="saturate" values="0"></feColorMatrix>
+    </filter>
+    <filter id="paper-crumple" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".018 .028" numOctaves="4" seed="12" result="wrinkles"></feTurbulence>
+      <feDiffuseLighting in="wrinkles" lighting-color="#ffffff" surfaceScale="7" result="fold-light">
+        <feDistantLight azimuth="225" elevation="45"></feDistantLight>
+      </feDiffuseLighting>
+      <feSpecularLighting in="wrinkles" lighting-color="#ffffff" surfaceScale="7" specularConstant=".8" specularExponent="14" result="fold-shine">
+        <feDistantLight azimuth="45" elevation="50"></feDistantLight>
+      </feSpecularLighting>
+      <feBlend in="fold-light" in2="fold-shine" mode="overlay"></feBlend>
+    </filter>
+  </svg>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "daybook-journal-v1";
+      const icons = ["◌", "✳", "☼", "✦", "❋", "♡"];
+      const notebookColors = ["#a7c9df", "#f2cfcc", "#c7b99e", "#b8c8a9", "#d9c6e8"];
+      const starPalette = [
+        { id: "pink", name: "Blush", color: "#f3c7c7" },
+        { id: "yellow", name: "Butter", color: "#f7e99b" },
+        { id: "lavender", name: "Lilac", color: "#d7c3e3" },
+        { id: "blue", name: "Sky", color: "#a9d2ec" },
+        { id: "green", name: "Sage", color: "#b7c8a7" }
+      ];
+      const today = new Date();
+      const localDate = (date) => {
+        const offset = date.getTimezoneOffset();
+        return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
+      };
+      const makeId = () => window.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+
+      const starterData = {
+        notebooks: [
+          { id: "notebook-personal", name: "Personal", icon: "◌", color: "#a7c9df" },
+          { id: "notebook-gratitude", name: "Gratitude", icon: "✳", color: "#f2cfcc" },
+          { id: "notebook-ideas", name: "Little ideas", icon: "☼", color: "#c7b99e" }
+        ],
+        entries: [
+          {
+            id: "entry-walk",
+            notebookId: "notebook-personal",
+            title: "A slower kind of morning",
+            date: localDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)),
+            body: "I took the long way home today, with no particular destination in mind. The air had that just-after-rain feeling, and for once I didn't reach for my phone at every quiet moment. Maybe this is what making room feels like.",
+            mood: "at ease",
+            starColor: "blue",
+            updatedAt: Date.now() - 86400000
+          },
+          {
+            id: "entry-small-things",
+            notebookId: "notebook-gratitude",
+            title: "The small things, lately",
+            date: localDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 3)),
+            body: "Warm tea when the house is still. A message from an old friend. Sunlight finding its way across the kitchen table. Nothing extraordinary, and somehow that is the extraordinary part.",
+            mood: "grateful",
+            starColor: "yellow",
+            updatedAt: Date.now() - 3 * 86400000
+          }
+        ]
+      };
+
+      const loadData = () => {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return starterData;
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed.notebooks) || !Array.isArray(parsed.entries)) throw new Error("Saved journal data has an invalid shape.");
+          return parsed;
+        } catch (error) {
+          console.error("Could not load journal data:", error);
+          return starterData;
+        }
+      };
+
+      let data = loadData();
+      let selectedNotebookId = data.notebooks[0]?.id || null;
+      let openedNotebookId = null;
+      let readingEntryId = null;
+      let recentlyFoldedEntryId = null;
+      let searchTerm = "";
+      let viewMode = "entries";
+      let selectedStarColor = "pink";
+      let calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      let selectedCalendarDate = localDate(today);
+      let toastTimer;
+
+      const notebookList = document.getElementById("notebook-list");
+      const entriesList = document.getElementById("entries-list");
+      const searchInput = document.getElementById("search-input");
+      const entryDialog = document.getElementById("entry-dialog");
+      const paperDialog = document.getElementById("paper-dialog");
+      const notebookDialog = document.getElementById("notebook-dialog");
+      const entryForm = document.getElementById("entry-form");
+      const notebookForm = document.getElementById("notebook-form");
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (error) {
+          console.error("Could not save journal data:", error);
+          showToast("Unable to save. Check your browser storage settings.");
+          throw error;
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
+      }
+
+      function notebookColor(notebook) {
+        const index = data.notebooks.findIndex((item) => item.id === notebook?.id);
+        return notebook?.color || notebookColors[Math.max(index, 0) % notebookColors.length];
+      }
+
+      function starDetails(colorId) {
+        return starPalette.find((color) => color.id === colorId) || starPalette[0];
+      }
+
+      function entryStarColor(entry) {
+        return starDetails(entry.starColor).id;
+      }
+
+      function createPaperStar(colorId, className = "paper-star") {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+        svg.classList.add(className);
+        const star = document.createElementNS(svg.namespaceURI, "path");
+        star.setAttribute("d", "M50 4 61 35 95 36 68 57 78 92 50 71 22 92 32 57 5 36 39 35Z");
+        star.setAttribute("fill", starDetails(colorId).color);
+        star.setAttribute("stroke", "rgb(89 77 60 / 20%)");
+        star.setAttribute("stroke-width", "1.5");
+        star.setAttribute("stroke-linejoin", "round");
+        const folds = document.createElementNS(svg.namespaceURI, "path");
+        folds.setAttribute("d", "M50 5 50 53 39 35M50 53 61 35M50 53 95 36M50 53 78 92M50 53 22 92M50 53 5 36M50 53 32 57M50 53 68 57");
+        folds.setAttribute("fill", "none");
+        folds.setAttribute("stroke", "rgb(255 255 255 / 54%)");
+        folds.setAttribute("stroke-width", "1.7");
+        folds.setAttribute("stroke-linecap", "round");
+        svg.append(star, folds);
+        return svg;
+      }
+
+      function createJarArtwork(notebook, entries, opened = false) {
+        const art = document.createElement("div");
+        art.className = `jar-art${opened ? " jar-opened" : ""}`;
+        art.style.setProperty("--jar-color", notebookColor(notebook));
+        const lid = document.createElement("div");
+        lid.className = "jar-lid";
+        const neck = document.createElement("div");
+        neck.className = "jar-neck";
+        const glass = document.createElement("div");
+        glass.className = "jar-glass";
+        const pile = document.createElement("div");
+        pile.className = "jar-star-pile";
+        const starSpots = [
+          { left: "8%", bottom: "0px", rotation: "-13deg" },
+          { left: "38%", bottom: "0px", rotation: "9deg" },
+          { left: "68%", bottom: "0px", rotation: "-6deg" },
+          { left: "8%", bottom: "32px", rotation: "15deg" },
+          { left: "38%", bottom: "32px", rotation: "-3deg" },
+          { left: "68%", bottom: "32px", rotation: "12deg" },
+          { left: "8%", bottom: "64px", rotation: "-11deg" },
+          { left: "38%", bottom: "64px", rotation: "7deg" },
+          { left: "68%", bottom: "64px", rotation: "-8deg" }
+        ];
+        const getOverlapSpot = (id) => {
+          const seed = Array.from(id).reduce(
+            (hash, character) => Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0,
+            2166136261
+          );
+          return {
+            left: `${7 + (seed % 58)}%`,
+            bottom: `${(seed >>> 8) % 65}px`,
+            rotation: `${(seed >>> 16) % 37 - 18}deg`
+          };
+        };
+        const visibleEntryIds = new Set(entries.map((entry) => entry.id));
+        const entriesInFillOrder = data.entries
+          .filter((entry) => visibleEntryIds.has(entry.id));
+        entriesInFillOrder.forEach((entry, index) => {
+          const isEntering = entry.id === recentlyFoldedEntryId;
+          const star = createPaperStar(entryStarColor(entry), "jar-star-mini");
+          if (isEntering) star.classList.add("jar-star-entering");
+          const spot = starSpots[index] || getOverlapSpot(entry.id);
+          star.style.left = spot.left;
+          star.style.bottom = spot.bottom;
+          star.style.setProperty("--star-rotation", spot.rotation);
+          if (!isEntering) star.style.transform = `rotate(${spot.rotation})`;
+          pile.append(star);
+        });
+        glass.append(pile);
+        art.append(lid, neck, glass);
+        return art;
+      }
+
+      function openNotebook(notebookId) {
+        selectedNotebookId = notebookId;
+        openedNotebookId = notebookId;
+        viewMode = "entries";
+        render();
+      }
+
+      function openAllJars() {
+        openedNotebookId = null;
+        viewMode = "entries";
+        render();
+      }
+
+      function deleteNotebook(notebookId) {
+        const notebook = data.notebooks.find((item) => item.id === notebookId);
+        if (!notebook) return;
+        const entryCount = data.entries.filter((entry) => entry.notebookId === notebookId).length;
+        const confirmation = entryCount
+          ? `Delete "${notebook.name}" and its ${entryCount} ${entryCount === 1 ? "entry" : "entries"}? This cannot be undone.`
+          : `Delete "${notebook.name}"? This cannot be undone.`;
+        if (!window.confirm(confirmation)) return;
+        data.notebooks = data.notebooks.filter((item) => item.id !== notebookId);
+        data.entries = data.entries.filter((entry) => entry.notebookId !== notebookId);
+        selectedNotebookId = data.notebooks[0]?.id || null;
+        openedNotebookId = null;
+        recentlyFoldedEntryId = null;
+        searchTerm = "";
+        searchInput.value = "";
+        viewMode = "entries";
+        saveData();
+        render();
+        showToast(entryCount ? "Jar and its entries deleted." : "Jar deleted.");
+      }
+
+      function formatDate(dateString, options = { month: "long", day: "numeric", year: "numeric" }) {
+        const date = new Date(`${dateString}T12:00:00`);
+        return Number.isNaN(date.getTime()) ? dateString : new Intl.DateTimeFormat(undefined, options).format(date);
+      }
+
+      function render() {
+        if (!data.notebooks.some((notebook) => notebook.id === selectedNotebookId)) {
+          selectedNotebookId = data.notebooks[0]?.id || null;
+        }
+        renderNotebooks();
+        renderEntries();
+        renderCalendar();
+        renderHeader();
+      }
+
+      function renderHeader() {
+        document.getElementById("today-label").textContent = new Intl.DateTimeFormat(undefined, {
+          weekday: "long", month: "long", day: "numeric", year: "numeric"
+        }).format(today);
+        const notebook = data.notebooks.find((item) => item.id === openedNotebookId);
+        const isSearching = searchTerm.trim().length > 0;
+        document.getElementById("notebook-eyebrow").textContent = viewMode === "calendar"
+          ? "A little map of your memories"
+          : notebook ? `${notebook.icon}  ${notebook.name}` : "Your paper-star collection";
+        document.getElementById("page-title").textContent = viewMode === "calendar"
+          ? "Days worth remembering"
+          : notebook ? notebook.name : "A sky full of little moments";
+        document.getElementById("page-subtitle").textContent = viewMode === "calendar"
+          ? "Choose a day to unfold the pages you tucked away."
+          : notebook ? "Open the jar and choose a star to unfold."
+            : "Open a jar to see the paper stars tucked inside.";
+        document.getElementById("entries-heading-label").textContent = isSearching
+          ? "Stars matching your search"
+          : viewMode === "calendar" ? `Entries for ${formatDate(selectedCalendarDate)}`
+            : notebook ? "Choose a star to unfold" : "Your jars";
+        document.getElementById("list-view-button").textContent = notebook ? "Open jar" : "All jars";
+        document.getElementById("calendar-panel").hidden = viewMode !== "calendar";
+        document.getElementById("list-view-button").classList.toggle("active", viewMode === "entries");
+        document.getElementById("list-view-button").setAttribute("aria-pressed", String(viewMode === "entries"));
+        document.getElementById("calendar-view-button").classList.toggle("active", viewMode === "calendar");
+        document.getElementById("calendar-view-button").setAttribute("aria-pressed", String(viewMode === "calendar"));
+      }
+
+      function renderNotebooks() {
+        notebookList.replaceChildren();
+        const allJars = document.createElement("button");
+        allJars.type = "button";
+        allJars.className = `notebook-item notebook-all${!openedNotebookId && viewMode === "entries" ? " active" : ""}`;
+        allJars.setAttribute("aria-current", !openedNotebookId && viewMode === "entries" ? "page" : "false");
+        allJars.innerHTML = '<span class="notebook-icon" aria-hidden="true">✧</span><span class="notebook-name">All jars</span>';
+        allJars.addEventListener("click", openAllJars);
+        notebookList.append(allJars);
+        data.notebooks.forEach((notebook) => {
+          const count = data.entries.filter((entry) => entry.notebookId === notebook.id).length;
+          const row = document.createElement("div");
+          row.className = "notebook-row";
+          row.style.setProperty("--notebook-color", notebookColor(notebook));
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `notebook-item${notebook.id === openedNotebookId ? " active" : ""}`;
+          button.setAttribute("aria-current", notebook.id === openedNotebookId ? "page" : "false");
+          button.innerHTML = `<span class="notebook-icon" aria-hidden="true">${escapeHtml(notebook.icon)}</span><span class="notebook-name">${escapeHtml(notebook.name)}</span><span class="notebook-count">${count}</span>`;
+          button.addEventListener("click", () => {
+            openNotebook(notebook.id);
+          });
+          const colorInput = document.createElement("input");
+          colorInput.type = "color";
+          colorInput.className = "notebook-color-input";
+          colorInput.value = notebookColor(notebook);
+          colorInput.setAttribute("aria-label", `Choose ${notebook.name} notebook color`);
+          colorInput.title = `Change ${notebook.name} color`;
+          colorInput.addEventListener("click", (event) => event.stopPropagation());
+          colorInput.addEventListener("change", () => {
+            notebook.color = colorInput.value;
+            saveData();
+            render();
+          });
+          row.append(button, colorInput);
+          notebookList.append(row);
+        });
+      }
+
+      function renderEntries() {
+        entriesList.className = "entries-list";
+        entriesList.replaceChildren();
+        const matching = (entries) => entries
+          .filter((entry) => {
+            if (!searchTerm.trim()) return true;
+            const query = searchTerm.toLocaleLowerCase();
+            return `${entry.title} ${entry.body} ${entry.mood || ""}`.toLocaleLowerCase().includes(query);
+          })
+          .sort((a, b) => b.date.localeCompare(a.date) || (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        if (viewMode === "calendar") {
+          const dayEntries = matching(data.entries.filter((entry) => entry.date === selectedCalendarDate));
+          document.getElementById("entry-count").textContent = `${dayEntries.length} ${dayEntries.length === 1 ? "page" : "pages"}`;
+          if (!dayEntries.length) {
+            renderEmptyState(
+              searchTerm ? "No pages found" : "No entries on this day",
+              searchTerm ? "Try another word or phrase." : "Add a page for this date whenever you like.",
+              searchTerm ? "" : "Write an entry",
+              () => openEntryForm(null, selectedCalendarDate)
+            );
+            return;
+          }
+          dayEntries.forEach((entry) => entriesList.append(createCalendarEntryCard(entry)));
+          return;
+        }
+
+        if (!openedNotebookId && !searchTerm) {
+          entriesList.classList.add("collection-grid");
+          document.getElementById("entry-count").textContent = `${data.notebooks.length} ${data.notebooks.length === 1 ? "jar" : "jars"}`;
+          data.notebooks.forEach((notebook) => {
+            const notebookEntries = matching(data.entries.filter((entry) => entry.notebookId === notebook.id));
+            entriesList.append(createJarCard(notebook, notebookEntries));
+          });
+          return;
+        }
+
+        const source = openedNotebookId
+          ? data.entries.filter((entry) => entry.notebookId === openedNotebookId)
+          : data.entries;
+        const starEntries = matching(source);
+        document.getElementById("entry-count").textContent = `${starEntries.length} ${starEntries.length === 1 ? "star" : "stars"}`;
+        if (openedNotebookId) {
+          const notebook = data.notebooks.find((item) => item.id === openedNotebookId);
+          if (!notebook) {
+            openedNotebookId = null;
+            render();
+            return;
+          }
+          entriesList.append(createOpenJar(notebook, starEntries));
+          return;
+        }
+
+        entriesList.classList.add("star-grid");
+        if (!starEntries.length) {
+          renderEmptyState("No stars found", "Try another word or phrase.", "", null);
+          return;
+        }
+        starEntries.forEach((entry) => entriesList.append(createStarEntryCard(entry)));
+      }
+
+      function renderEmptyState(title, message, buttonLabel, onClick) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        const icon = document.createElement("div");
+        icon.className = "empty-icon";
+        icon.textContent = "✧";
+        icon.setAttribute("aria-hidden", "true");
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        const copy = document.createElement("p");
+        copy.textContent = message;
+        empty.append(icon, heading, copy);
+        if (buttonLabel && onClick) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "primary-button";
+          button.textContent = buttonLabel;
+          button.addEventListener("click", onClick);
+          empty.append(button);
+        }
+        entriesList.append(empty);
+      }
+
+      function createJarCard(notebook, entries) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "jar-card";
+        button.style.setProperty("--jar-color", notebookColor(notebook));
+        button.setAttribute("aria-label", `Open ${notebook.name} jar, ${entries.length} ${entries.length === 1 ? "star" : "stars"}`);
+        button.append(createJarArtwork(notebook, entries));
+        const name = document.createElement("span");
+        name.className = "jar-card-name";
+        name.textContent = notebook.name;
+        const count = document.createElement("span");
+        count.className = "jar-card-count";
+        count.textContent = `${entries.length} ${entries.length === 1 ? "paper star" : "paper stars"}`;
+        button.append(name, count);
+        button.addEventListener("click", () => openNotebook(notebook.id));
+        return button;
+      }
+
+      function createOpenJar(notebook, entries) {
+        const section = document.createElement("section");
+        section.className = "opened-jar-section";
+        const layout = document.createElement("div");
+        layout.className = "open-jar-layout";
+        const art = createJarArtwork(notebook, entries, true);
+        const copy = document.createElement("div");
+        copy.className = "jar-open-copy";
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "back-to-jars";
+        back.textContent = "← All jars";
+        back.addEventListener("click", openAllJars);
+        const title = document.createElement("h2");
+        title.textContent = notebook.name;
+        const description = document.createElement("p");
+        description.textContent = entries.length
+          ? "Choose a folded star to unfold its page."
+          : "This jar is waiting for its first little star.";
+        const actions = document.createElement("div");
+        actions.className = "jar-management-actions";
+        const renameButton = document.createElement("button");
+        renameButton.type = "button";
+        renameButton.className = "rename-jar-button";
+        renameButton.textContent = "Rename jar";
+        renameButton.addEventListener("click", () => openNotebookForm(notebook));
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-jar-button";
+        deleteButton.textContent = "Delete jar";
+        deleteButton.addEventListener("click", () => deleteNotebook(notebook.id));
+        actions.append(renameButton, deleteButton);
+        copy.append(back, title, description, actions);
+        layout.append(art, copy);
+        section.append(layout);
+
+        if (!entries.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const heading = document.createElement("h2");
+          heading.textContent = "A blank page is ready";
+          const message = document.createElement("p");
+          message.textContent = "Write a thought and fold it into a star for this jar.";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "primary-button";
+          button.textContent = "Write the first page";
+          button.addEventListener("click", () => openEntryForm(null));
+          empty.append(heading, message, button);
+          section.append(empty);
+          return section;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "star-grid";
+        entries.forEach((entry) => grid.append(createStarEntryCard(entry)));
+        section.append(grid);
+        return section;
+      }
+
+      function createStarEntryCard(entry) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `star-entry-card${entry.id === recentlyFoldedEntryId ? " just-folded" : ""}`;
+        button.style.setProperty("--star-color", starDetails(entryStarColor(entry)).color);
+        button.setAttribute("aria-label", `Unfold ${entry.title}, ${formatDate(entry.date)}`);
+        button.append(createPaperStar(entryStarColor(entry)));
+        const title = document.createElement("span");
+        title.className = "star-entry-title";
+        title.textContent = entry.title;
+        const date = document.createElement("span");
+        date.className = "star-entry-date";
+        date.textContent = formatDate(entry.date, { month: "short", day: "numeric" });
+        button.append(title, date);
+        button.addEventListener("click", () => openReadDialog(entry));
+        return button;
+      }
+
+      function createCalendarEntryCard(entry) {
+        const notebook = data.notebooks.find((item) => item.id === entry.notebookId);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "entry-card";
+        if (notebook) card.style.borderLeft = `4px solid ${notebookColor(notebook)}`;
+        card.setAttribute("aria-label", `Unfold ${entry.title}, ${formatDate(entry.date)}`);
+        const date = document.createElement("div");
+        date.className = "entry-date";
+        date.textContent = formatDate(entry.date, { month: "short", day: "numeric", year: "numeric" });
+        const title = document.createElement("h2");
+        title.className = "entry-title";
+        title.textContent = entry.title;
+        const preview = document.createElement("p");
+        preview.className = "entry-preview";
+        preview.textContent = entry.body;
+        const footer = document.createElement("div");
+        footer.className = "entry-footer";
+        const notebookName = document.createElement("span");
+        notebookName.textContent = notebook?.name || "Notebook";
+        const hint = document.createElement("span");
+        hint.textContent = "Unfold page →";
+        footer.append(notebookName, hint);
+        card.append(createPaperStar(entryStarColor(entry)), date, title, preview, footer);
+        card.addEventListener("click", () => openReadDialog(entry));
+        return card;
+      }
+
+      function renderCalendar() {
+        const panel = document.getElementById("calendar-panel");
+        panel.hidden = viewMode !== "calendar";
+        if (viewMode !== "calendar") return;
+
+        const year = calendarMonth.getFullYear();
+        const month = calendarMonth.getMonth();
+        const entriesByDate = new Map();
+        data.entries.forEach((entry) => {
+          const notebook = data.notebooks.find((item) => item.id === entry.notebookId);
+          if (!notebook) return;
+          const entries = entriesByDate.get(entry.date) || [];
+          entries.push({ entry, notebook });
+          entriesByDate.set(entry.date, entries);
+        });
+
+        panel.replaceChildren();
+        const header = document.createElement("div");
+        header.className = "calendar-header";
+        const title = document.createElement("h2");
+        title.className = "calendar-month";
+        title.textContent = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" })
+          .format(new Date(year, month, 1));
+        const controls = document.createElement("div");
+        controls.className = "calendar-controls";
+        const previous = document.createElement("button");
+        previous.type = "button";
+        previous.className = "calendar-control";
+        previous.textContent = "←";
+        previous.setAttribute("aria-label", "Previous month");
+        previous.addEventListener("click", () => moveCalendarMonth(-1));
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "calendar-control";
+        next.textContent = "→";
+        next.setAttribute("aria-label", "Next month");
+        next.addEventListener("click", () => moveCalendarMonth(1));
+        const todayButton = document.createElement("button");
+        todayButton.type = "button";
+        todayButton.className = "calendar-control";
+        todayButton.textContent = "Today";
+        todayButton.addEventListener("click", () => {
+          calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+          selectedCalendarDate = localDate(today);
+          render();
+        });
+        controls.append(previous, next, todayButton);
+        header.append(title, controls);
+        panel.append(header);
+
+        const weekdays = document.createElement("div");
+        weekdays.className = "calendar-weekdays";
+        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((day) => {
+          const label = document.createElement("div");
+          label.className = "calendar-weekday";
+          label.textContent = day;
+          weekdays.append(label);
+        });
+        panel.append(weekdays);
+
+        const grid = document.createElement("div");
+        grid.className = "calendar-grid";
+        const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        for (let index = 0; index < firstWeekday; index += 1) {
+          const blank = document.createElement("div");
+          blank.setAttribute("aria-hidden", "true");
+          grid.append(blank);
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const date = localDate(new Date(year, month, day));
+          const dayEntries = entriesByDate.get(date) || [];
+          const notebookIds = [...new Set(dayEntries.map(({ notebook }) => notebook.id))];
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `calendar-day${date === selectedCalendarDate ? " selected" : ""}${date === localDate(today) ? " today" : ""}`;
+          button.setAttribute("aria-pressed", String(date === selectedCalendarDate));
+          const notebookNames = [...new Set(dayEntries.map(({ notebook }) => notebook.name))];
+          button.setAttribute("aria-label", `${formatDate(date)}${dayEntries.length ? `, ${dayEntries.length} ${dayEntries.length === 1 ? "entry" : "entries"} in ${notebookNames.join(", ")}` : ", no entries"}`);
+          const number = document.createElement("span");
+          number.className = "calendar-day-number";
+          number.textContent = String(day);
+          const dots = document.createElement("span");
+          dots.className = "calendar-day-dots";
+          notebookIds.slice(0, 4).forEach((id) => {
+            const notebook = data.notebooks.find((item) => item.id === id);
+            const dot = document.createElement("span");
+            dot.className = "calendar-dot";
+            dot.style.backgroundColor = notebookColor(notebook);
+            dots.append(dot);
+          });
+          if (notebookIds.length > 4) {
+            const extra = document.createElement("span");
+            extra.className = "calendar-day-count";
+            extra.textContent = `+${notebookIds.length - 4}`;
+            dots.append(extra);
+          } else if (dayEntries.length > 1) {
+            const count = document.createElement("span");
+            count.className = "calendar-day-count";
+            count.textContent = String(dayEntries.length);
+            dots.append(count);
+          }
+          button.append(number, dots);
+          button.addEventListener("click", () => {
+            selectedCalendarDate = date;
+            render();
+          });
+          grid.append(button);
+        }
+        panel.append(grid);
+
+        const legend = document.createElement("div");
+        legend.className = "calendar-legend";
+        data.notebooks.forEach((notebook) => {
+          const item = document.createElement("span");
+          item.className = "calendar-legend-item";
+          const dot = document.createElement("span");
+          dot.className = "calendar-dot";
+          dot.style.backgroundColor = notebookColor(notebook);
+          item.append(dot, document.createTextNode(notebook.name));
+          legend.append(item);
+        });
+        if (data.notebooks.length) panel.append(legend);
+      }
+
+      function moveCalendarMonth(amount) {
+        calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + amount, 1);
+        selectedCalendarDate = localDate(calendarMonth);
+        render();
+      }
+
+      function renderStarColorOptions(colorId) {
+        selectedStarColor = starDetails(colorId).id;
+        const options = document.getElementById("star-color-options");
+        options.replaceChildren();
+        starPalette.forEach((starColor) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `star-color-option${starColor.id === selectedStarColor ? " selected" : ""}`;
+          button.setAttribute("aria-pressed", String(starColor.id === selectedStarColor));
+          button.setAttribute("aria-label", `Choose ${starColor.name} star`);
+          button.append(createPaperStar(starColor.id));
+          const name = document.createElement("span");
+          name.textContent = starColor.name;
+          button.append(name);
+          button.addEventListener("click", () => renderStarColorOptions(starColor.id));
+          options.append(button);
+        });
+        document.getElementById("entry-star-color").value = selectedStarColor;
+      }
+
+      function openReadDialog(entry) {
+        readingEntryId = entry.id;
+        const notebook = data.notebooks.find((item) => item.id === entry.notebookId);
+        const color = starDetails(entryStarColor(entry));
+        const paper = document.getElementById("unfolded-paper");
+        paper.style.setProperty("--star-color", color.color);
+        document.getElementById("reading-star").replaceChildren(createPaperStar(color.id));
+        document.getElementById("reading-meta").textContent = formatDate(entry.date, {
+          weekday: "long", month: "long", day: "numeric", year: "numeric"
+        });
+        document.getElementById("reading-notebook").textContent = notebook ? `${notebook.icon} ${notebook.name}` : "";
+        document.getElementById("paper-dialog-title").textContent = entry.title;
+        document.getElementById("reading-body").textContent = entry.body;
+        const mood = document.getElementById("reading-mood");
+        mood.textContent = entry.mood ? `Mood: ${entry.mood}` : "";
+        mood.hidden = !entry.mood;
+        paperDialog.showModal();
+      }
+
+      function openEntryForm(entry = null, defaultDate = null) {
+        if (!data.notebooks.length) {
+          showToast("Create a notebook before writing an entry.");
+          openNotebookForm();
+          return;
+        }
+        entryForm.reset();
+        document.getElementById("entry-id").value = entry?.id || "";
+        document.getElementById("entry-title").value = entry?.title || "";
+        document.getElementById("entry-date").value = entry?.date || defaultDate || localDate(new Date());
+        document.getElementById("entry-body").value = entry?.body || "";
+        document.getElementById("entry-mood").value = entry?.mood || "";
+        document.getElementById("entry-dialog-title").textContent = entry ? "Edit this paper" : "A fresh page to fill";
+        document.getElementById("save-entry").textContent = entry ? "Save changes" : "Fold into jar";
+        document.getElementById("delete-entry").hidden = !entry;
+        renderStarColorOptions(entry ? entryStarColor(entry) : selectedStarColor);
+        const notebookSelect = document.getElementById("entry-notebook");
+        notebookSelect.replaceChildren(...data.notebooks.map((notebook) => {
+          const option = document.createElement("option");
+          option.value = notebook.id;
+          option.textContent = `${notebook.icon}  ${notebook.name}`;
+          return option;
+        }));
+        notebookSelect.value = entry?.notebookId || selectedNotebookId || data.notebooks[0].id;
+        entryDialog.showModal();
+        document.getElementById("entry-title").focus();
+      }
+
+      function openNotebookForm(notebook = null) {
+        notebookForm.reset();
+        notebookForm.dataset.notebookId = notebook?.id || "";
+        document.querySelector(".notebook-form .color-field").hidden = Boolean(notebook);
+        document.getElementById("notebook-dialog-title").textContent = notebook ? "Rename jar" : "Create a new jar";
+        notebookForm.querySelector('button[type="submit"]').textContent = notebook ? "Save name" : "Create jar";
+        document.getElementById("notebook-name").value = notebook?.name || "";
+        if (!notebook) {
+          document.getElementById("notebook-color").value = notebookColors[data.notebooks.length % notebookColors.length];
+        }
+        notebookDialog.showModal();
+        document.getElementById("notebook-name").focus();
+      }
+
+      document.getElementById("add-notebook").addEventListener("click", () => openNotebookForm());
+      document.getElementById("new-entry").addEventListener("click", () =>
+        openEntryForm(null, viewMode === "calendar" ? selectedCalendarDate : null));
+      document.getElementById("list-view-button").addEventListener("click", () => {
+        viewMode = "entries";
+        render();
+      });
+      document.getElementById("calendar-view-button").addEventListener("click", () => {
+        viewMode = "calendar";
+        render();
+      });
+      searchInput.addEventListener("input", () => {
+        searchTerm = searchInput.value;
+        render();
+      });
+      document.getElementById("edit-reading-entry").addEventListener("click", () => {
+        const entry = data.entries.find((item) => item.id === readingEntryId);
+        if (!entry) {
+          paperDialog.close();
+          showToast("That page is no longer available.");
+          return;
+        }
+        paperDialog.close();
+        openEntryForm(entry);
+      });
+
+      notebookForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(notebookForm);
+        const name = formData.get("name").trim();
+        if (!name) return;
+        const notebookId = notebookForm.dataset.notebookId;
+        const existingNotebook = notebookId
+          ? data.notebooks.find((item) => item.id === notebookId)
+          : null;
+        if (notebookId && !existingNotebook) {
+          notebookDialog.close();
+          showToast("That jar is no longer available.");
+          return;
+        }
+        if (existingNotebook) {
+          existingNotebook.name = name;
+          selectedNotebookId = existingNotebook.id;
+        } else {
+          const notebook = {
+            id: makeId(),
+            name,
+            icon: icons[data.notebooks.length % icons.length],
+            color: formData.get("color")
+          };
+          data.notebooks.push(notebook);
+          selectedNotebookId = notebook.id;
+          openedNotebookId = notebook.id;
+        }
+        saveData();
+        notebookDialog.close();
+        render();
+        showToast(existingNotebook ? "Jar renamed." : "Notebook created.");
+      });
+
+      entryForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(entryForm);
+        const id = formData.get("id") || document.getElementById("entry-id").value;
+        const existing = data.entries.find((entry) => entry.id === id);
+        const entry = {
+          id: id || makeId(),
+          notebookId: formData.get("notebook"),
+          title: formData.get("title").trim(),
+          date: formData.get("date"),
+          body: formData.get("body").trim(),
+          mood: formData.get("mood").trim(),
+          starColor: starDetails(formData.get("starColor")).id,
+          updatedAt: Date.now()
+        };
+        if (!entry.title || !entry.date || !entry.body || !data.notebooks.some((notebook) => notebook.id === entry.notebookId)) return;
+        if (existing) Object.assign(existing, entry);
+        else data.entries.push(entry);
+        selectedNotebookId = entry.notebookId;
+        openedNotebookId = entry.notebookId;
+        recentlyFoldedEntryId = existing ? null : entry.id;
+        saveData();
+        entryDialog.close();
+        render();
+        if (recentlyFoldedEntryId) {
+          window.setTimeout(() => {
+            recentlyFoldedEntryId = null;
+          }, 800);
+        }
+        showToast(existing ? "Your page is back in its jar." : "Your folded star is tucked into the jar.");
+      });
+
+      document.getElementById("delete-entry").addEventListener("click", () => {
+        const id = document.getElementById("entry-id").value;
+        const entry = data.entries.find((item) => item.id === id);
+        if (!entry || !window.confirm(`Delete “${entry.title}”? This cannot be undone.`)) return;
+        data.entries = data.entries.filter((item) => item.id !== id);
+        saveData();
+        entryDialog.close();
+        render();
+        showToast("Entry deleted.");
+      });
+
+      document.querySelectorAll("[data-close]").forEach((button) => {
+        button.addEventListener("click", () => document.getElementById(button.dataset.close).close());
+      });
+      [entryDialog, notebookDialog, paperDialog].forEach((dialog) => {
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      });
+
+      document.getElementById("new-entry").disabled = false;
+      renderStarColorOptions("pink");
+      render();
+    })();
+  </script>
+</body>
+</html>
